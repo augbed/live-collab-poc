@@ -1,0 +1,10 @@
+{
+  "name": "live-collab-poc",
+  "private": true,
+  "workspaces": [
+    "server"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=server"
+  }
+}
