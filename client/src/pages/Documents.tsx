@@ -7,19 +7,12 @@ import CreateDocumentModal from "../components/CreateDocumentModal";
 export default function Documents() {
   const navigate = useNavigate();
   const [documents, setDocuments] = useState<Document[] | null>(null);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<Error | null>(null);
   const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
     listDocuments()
-      .then((docs) =>
-        setDocuments(
-          docs.sort(
-            (a, b) =>
-              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-          ),
-        ),
-      )
+      .then(setDocuments)
       .catch((error) => setError(error));
   }, []);
 

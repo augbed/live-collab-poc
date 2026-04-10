@@ -10,8 +10,12 @@ import { randomUUID } from "crypto";
 const router = Router();
 
 router.get("/", async (_req, res) => {
-  const documents = await getAllDocuments();
-  res.json(documents);
+  try {
+    const documents = await getAllDocuments();
+    res.json(documents);
+  } catch (err) {
+    res.status(500).json({ error: "unknown error while fetching documents" });
+  }
 });
 
 router.get("/:id", async (req, res) => {
@@ -36,7 +40,7 @@ router.post("/", async (req, res) => {
 
   const now = new Date();
   const document = {
-    id: randomUUID() as string,
+    id: randomUUID(),
     name: name,
     content: "",
     version: 0,
@@ -50,9 +54,12 @@ router.post("/", async (req, res) => {
 });
 
 router.delete("/:id", async (req, res) => {
-  await deleteDocumentByID(req.params.id);
-
-  res.status(200).send();
+  try {
+    await deleteDocumentByID(req.params.id);
+    res.status(200).send();
+  } catch (err) {
+    res.status(500).json({ error: "unknown error while deleting document" });
+  }
 });
 
 export default router;

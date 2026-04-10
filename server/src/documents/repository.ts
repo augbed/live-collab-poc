@@ -43,7 +43,7 @@ export async function createDocument(document: Document): Promise<void> {
   );
 }
 
-export async function updateDocument(document: Document): Promise<void> {
+export async function updateDocument(document: Omit<Document, "createdAt">): Promise<void> {
   await pool.query(
     `UPDATE documents
      SET name = $2, content = $3, version = $4, updated_at = $5

@@ -9,7 +9,6 @@ interface DocumentSession {
   content: string;
   version: number;
   name: string;
-  createdAt: Date;
 }
 
 const sessions = new Map<string, DocumentSession>();
@@ -34,7 +33,6 @@ async function getOrCreateSession(
     content: doc.content,
     version: doc.version,
     name: doc.name,
-    createdAt: doc.createdAt,
   };
   sessions.set(documentId, session);
   return session;
@@ -94,7 +92,6 @@ export function handleConnection(ws: WebSocket) {
         name: session.name,
         content: session.content,
         version: session.version,
-        createdAt: session.createdAt,
         updatedAt: new Date(),
       });
 
