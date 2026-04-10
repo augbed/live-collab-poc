@@ -1,0 +1,57 @@
+import { Router } from "express";
+import {
+  createDocument,
+  deleteDocumentByID,
+  getAllDocuments,
+  getDocumentByID,
+} from "./repository";
+import { randomUUID } from "crypto";
+
+const router = Router();
+
+router.get("/", async (_req, res) => {
+  const documents = getAllDocuments();
+  res.json(documents);
+});
+
+router.get("/:id", async (req, res) => {
+  try {
+    const document = getDocumentByID(req.params.id);
+    if (!document) {
+      res.status(404).json({ error: "Document not found" });
+    }
+
+    res.json(document);
+  } catch (err) {
+    res.status(500).json({ error: "unknown error while fetching a document" });
+  }
+});
+
+router.post("/", async (req, res) => {
+  const { name } = req.body as { name?: string };
+  if (!name?.trim()) {
+    return res.status(400).json({ error: "name is required" });
+  }
+
+  const now = new Date();
+  const document = {
+    id: randomUUID() as string,
+    name: name,
+    content: "",
+    version: 0,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  createDocument(document);
+
+  res.json(document);
+});
+
+router.get("/:id", async (req, res) => {
+  deleteDocumentByID(req.params.id);
+
+  res.status(200);
+});
+
+export default router;
