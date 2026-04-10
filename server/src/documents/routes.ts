@@ -10,13 +10,13 @@ import { randomUUID } from "crypto";
 const router = Router();
 
 router.get("/", async (_req, res) => {
-  const documents = getAllDocuments();
+  const documents = await getAllDocuments();
   res.json(documents);
 });
 
 router.get("/:id", async (req, res) => {
   try {
-    const document = getDocumentByID(req.params.id);
+    const document = await getDocumentByID(req.params.id);
     if (!document) {
       res.status(404).json({ error: "Document not found" });
       return;
@@ -44,13 +44,13 @@ router.post("/", async (req, res) => {
     updatedAt: now,
   };
 
-  createDocument(document);
+  await createDocument(document);
 
   res.json(document);
 });
 
 router.delete("/:id", async (req, res) => {
-  deleteDocumentByID(req.params.id);
+  await deleteDocumentByID(req.params.id);
 
   res.status(200).send();
 });

@@ -1,25 +1,63 @@
 import { Document } from "../../../common/document";
-let documents: Document[] = [];
+import pool from "../db";
 
-export function getAllDocuments() {
-  return documents;
+function rowToDocument(row: Record<string, unknown>): Document {
+  return {
+    id: row.id as string,
+    name: row.name as string,
+    content: row.content as string,
+    version: row.version as number,
+    createdAt: row.created_at as Date,
+    updatedAt: row.updated_at as Date,
+  };
 }
 
-export function getDocumentByID(id: string) {
-  return documents.find((d) => d.id === id);
+export async function getAllDocuments(): Promise<Document[]> {
+  const result = await pool.query(
+    "SELECT * FROM documents ORDER BY created_at DESC",
+  );
+  return result.rows.map(rowToDocument);
 }
 
-export function createDocument(document: Document) {
-  documents.push(document);
+export async function getDocumentByID(
+  id: string,
+): Promise<Document | undefined> {
+  const result = await pool.query("SELECT * FROM documents WHERE id = $1", [
+    id,
+  ]);
+  return result.rows[0] ? rowToDocument(result.rows[0]) : undefined;
 }
 
-export function updateDocument(document: Document) {
-  documents = documents.map((d) => {
-    if (d.id !== document.id) return d;
-    return document;
-  });
+export async function createDocument(document: Document): Promise<void> {
+  await pool.query(
+    `INSERT INTO documents (id, name, content, version, created_at, updated_at)
+     VALUES ($1, $2, $3, $4, $5, $6)`,
+    [
+      document.id,
+      document.name,
+      document.content,
+      document.version,
+      document.createdAt,
+      document.updatedAt,
+    ],
+  );
 }
 
-export function deleteDocumentByID(id: string) {
-  documents = documents.filter((d) => d.id !== id);
+export async function updateDocument(document: Document): Promise<void> {
+  await pool.query(
+    `UPDATE documents
+     SET name = $2, content = $3, version = $4, updated_at = $5
+     WHERE id = $1`,
+    [
+      document.id,
+      document.name,
+      document.content,
+      document.version,
+      document.updatedAt,
+    ],
+  );
+}
+
+export async function deleteDocumentByID(id: string): Promise<void> {
+  await pool.query("DELETE FROM documents WHERE id = $1", [id]);
 }

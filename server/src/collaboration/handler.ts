@@ -8,6 +8,8 @@ interface DocumentSession {
   history: TextOp[];
   content: string;
   version: number;
+  name: string;
+  createdAt: Date;
 }
 
 const sessions = new Map<string, DocumentSession>();
@@ -18,10 +20,12 @@ function send(ws: WebSocket, msg: ServerMessage) {
   }
 }
 
-function getOrCreateSession(documentId: string): DocumentSession | null {
+async function getOrCreateSession(
+  documentId: string,
+): Promise<DocumentSession | null> {
   if (sessions.has(documentId)) return sessions.get(documentId)!;
 
-  const doc = getDocumentByID(documentId);
+  const doc = await getDocumentByID(documentId);
   if (!doc) return null;
 
   const session: DocumentSession = {
@@ -29,6 +33,8 @@ function getOrCreateSession(documentId: string): DocumentSession | null {
     history: [],
     content: doc.content,
     version: doc.version,
+    name: doc.name,
+    createdAt: doc.createdAt,
   };
   sessions.set(documentId, session);
   return session;
@@ -37,7 +43,7 @@ function getOrCreateSession(documentId: string): DocumentSession | null {
 export function handleConnection(ws: WebSocket) {
   let joinedDocId: string | null = null;
 
-  ws.on("message", (raw) => {
+  ws.on("message", async (raw) => {
     let msg: ClientMessage;
     try {
       msg = JSON.parse(raw.toString()) as ClientMessage;
@@ -46,7 +52,7 @@ export function handleConnection(ws: WebSocket) {
     }
 
     if (msg.type === "join") {
-      const session = getOrCreateSession(msg.documentId);
+      const session = await getOrCreateSession(msg.documentId);
       if (!session) {
         send(ws, { type: "error", message: "Document not found" });
         return;
@@ -59,7 +65,7 @@ export function handleConnection(ws: WebSocket) {
         type: "init",
         document: {
           id: msg.documentId,
-          name: getDocumentByID(msg.documentId)!.name,
+          name: session.name,
           content: session.content,
           version: session.version,
         },
@@ -83,11 +89,12 @@ export function handleConnection(ws: WebSocket) {
       session.history.push(transformedOp);
       session.version++;
 
-      const doc = getDocumentByID(joinedDocId)!;
-      updateDocument({
-        ...doc,
+      await updateDocument({
+        id: joinedDocId,
+        name: session.name,
         content: session.content,
         version: session.version,
+        createdAt: session.createdAt,
         updatedAt: new Date(),
       });
 
