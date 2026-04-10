@@ -1,0 +1,72 @@
+import { useEffect, useState } from "react";
+import { listDocuments } from "../api/documents";
+import { Document } from "../../../common/document";
+import CreateDocumentModal from "../components/CreateDocumentModal";
+
+export default function Documents() {
+  const [documents, setDocuments] = useState<Document[] | null>(null);
+  const [error, setError] = useState(null);
+  const [showModal, setShowModal] = useState(false);
+
+  useEffect(() => {
+    listDocuments()
+      .then(setDocuments)
+      .catch((error) => setError(error));
+  }, []);
+
+  return (
+    <div className="max-w-3xl mx-auto py-20">
+      <div className="flex items-center justify-between mb-8">
+        <h1 className="text-2xl font-bold">Documents</h1>
+        <button
+          className="p-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-500"
+          onClick={() => setShowModal(true)}
+        >
+          Create document
+        </button>
+      </div>
+
+      {showModal && (
+        <CreateDocumentModal
+          onClose={() => setShowModal(false)}
+          onCreated={(doc) => {
+            setDocuments((prev) => (prev ? [doc, ...prev] : [doc]));
+            setShowModal(false);
+          }}
+        />
+      )}
+
+      <div className="space-y-2">
+        {!documents && !error && (
+          <p className="text-gray-400 text-sm">Loading...</p>
+        )}
+        {error && (
+          <div className="flex justify-center">
+            <p className="text-red-500 text-xl text-sm">
+              Failed to load documents.
+            </p>
+          </div>
+        )}
+        {documents?.length === 0 && (
+          <p className="text-gray-400 text-sm">
+            No documents yet. Create one above.
+          </p>
+        )}
+        {documents?.map((document) => (
+          <div
+            key={document.id}
+            className="flex items-center justify-between p-4 bg-white rounded-lg border border-gray-200"
+          >
+            <button className="text-left flex-1 min-w-0">
+              <div className="font-medium text-gray-900">{document.name}</div>
+              <div className="text-xs text-gray-400">
+                {new Date(document.updatedAt).toLocaleDateString()}
+              </div>
+            </button>
+            <button className="text-red-300">Delete</button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

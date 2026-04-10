@@ -1,4 +1,4 @@
-import { Document } from "./model";
+import { Document } from "../../../common/document";
 let documents: Document[] = [];
 
 export function getAllDocuments() {

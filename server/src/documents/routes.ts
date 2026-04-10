@@ -48,10 +48,10 @@ router.post("/", async (req, res) => {
   res.json(document);
 });
 
-router.get("/:id", async (req, res) => {
+router.delete("/:id", async (req, res) => {
   deleteDocumentByID(req.params.id);
 
-  res.status(200);
+  res.status(200).send();
 });
 
 export default router;
