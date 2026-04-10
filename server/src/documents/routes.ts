@@ -19,6 +19,7 @@ router.get("/:id", async (req, res) => {
     const document = getDocumentByID(req.params.id);
     if (!document) {
       res.status(404).json({ error: "Document not found" });
+      return;
     }
 
     res.json(document);

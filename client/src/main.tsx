@@ -1,9 +1,17 @@
 import "./index.css";
 import { createRoot } from "react-dom/client";
-import Documents from "./pages/Documents";
+import { createRouter, RouterProvider } from "@tanstack/react-router";
+import getRouteTree from "./routes";
 
-function App() {
-  return <Documents />;
+const routeTree = getRouteTree();
+const router = createRouter({ routeTree });
+
+declare module "@tanstack/react-router" {
+  interface Register {
+    router: typeof router;
+  }
 }
 
-createRoot(document.getElementById("app")!).render(<App />);
+createRoot(document.getElementById("app")!).render(
+  <RouterProvider router={router} />,
+);

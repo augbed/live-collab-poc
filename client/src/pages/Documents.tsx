@@ -1,16 +1,25 @@
 import { useEffect, useState } from "react";
-import { listDocuments } from "../api/documents";
+import { useNavigate } from "@tanstack/react-router";
+import { listDocuments, deleteDocument } from "../api/documents";
 import { Document } from "../../../common/document";
 import CreateDocumentModal from "../components/CreateDocumentModal";
 
 export default function Documents() {
+  const navigate = useNavigate();
   const [documents, setDocuments] = useState<Document[] | null>(null);
   const [error, setError] = useState(null);
   const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
     listDocuments()
-      .then(setDocuments)
+      .then((docs) =>
+        setDocuments(
+          docs.sort(
+            (a, b) =>
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+          ),
+        ),
+      )
       .catch((error) => setError(error));
   }, []);
 
@@ -57,13 +66,25 @@ export default function Documents() {
             key={document.id}
             className="flex items-center justify-between p-4 bg-white rounded-lg border border-gray-200"
           >
-            <button className="text-left flex-1 min-w-0">
+            <button
+              className="text-left flex-1 min-w-0"
+              onClick={() => navigate({ to: "/documents/$docId", params: { docId: document.id } })}
+            >
               <div className="font-medium text-gray-900">{document.name}</div>
               <div className="text-xs text-gray-400">
                 {new Date(document.updatedAt).toLocaleDateString()}
               </div>
             </button>
-            <button className="text-red-300">Delete</button>
+            <button
+              className="text-red-400 hover:text-red-600 text-sm"
+              onClick={() =>
+                deleteDocument(document.id).then(() =>
+                  setDocuments((prev) => prev?.filter((d) => d.id !== document.id) ?? prev)
+                )
+              }
+            >
+              Delete
+            </button>
           </div>
         ))}
       </div>
